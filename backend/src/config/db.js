@@ -29,10 +29,11 @@ export const connectDB = async () => {
         return conn.connection;
 
     } catch (error) {
-        connectionPromise = null;
-
         console.error("MongoDB Connection Error:", error.message);
 
         throw error;
+
+    } finally {
+        connectionPromise = null;
     }
 };
