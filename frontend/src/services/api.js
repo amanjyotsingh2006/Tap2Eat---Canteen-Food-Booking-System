@@ -1,17 +1,17 @@
 
 import axios from "axios";
 
-const BASE_URL = "/api/v1";
+// const BASE_URL = "/api/v1";
 
 const api = axios.create({
-  baseURL: BASE_URL,
+  baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
 });
 
 // Separate Axios instance so refresh requests don't trigger
 // this instance's response interceptor.
 const refreshApi = axios.create({
-  baseURL: BASE_URL,
+  baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
 });
 
