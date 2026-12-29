@@ -25,6 +25,7 @@ import {
   GlassWater,
 } from 'lucide-react'
 import api from '../../../services/api'
+import Header from '../../../components/Header.jsx'
 
 /* ---------------- Mock data (replace with API data) ---------------- */
 
@@ -227,114 +228,6 @@ const VegDot = ({ veg }) => (
   </span>
 )
 
-/* ---------------- Sections ---------------- */
-
-const TopBar = ({ cartCount, cartTotal, search, setSearch, user }) => {
-  const { pathname } = useLocation()
-
-  return (
-    <header className="sticky top-0 z-30 border-b border-orange-100 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 items-center gap-3 px-4 sm:px-6 lg:gap-8 lg:px-8">
-        {/* Logo */}
-        <Link to="/" className="flex shrink-0 items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-700 text-white">
-            <ChefHat size={20} />
-          </div>
-          <span className="text-lg font-extrabold text-orange-800">
-            Tap2Eat
-          </span>
-        </Link>
-
-        {/* Mobile location pill */}
-        <button className="flex min-w-0 items-center gap-1.5 rounded-full border border-orange-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 lg:hidden">
-          <MapPin size={13} className="shrink-0 text-orange-600" />
-          <span className="truncate">North Canteen</span>
-          <ChevronDown size={13} className="shrink-0" />
-        </button>
-
-        {/* Desktop nav */}
-        <nav className="hidden items-center gap-6 lg:flex">
-          {navLinks.map((l) => {
-            const active = pathname === l.to
-            return (
-              <Link
-                key={l.to}
-                to={l.to}
-                className={`border-b-2 py-5 text-sm font-semibold transition ${active
-                  ? 'border-orange-700 text-orange-700'
-                  : 'border-transparent text-gray-600 hover:text-orange-700'
-                  }`}
-              >
-                {l.label}
-              </Link>
-            )
-          })}
-        </nav>
-
-        {/* Desktop search */}
-        {/* <div className="relative hidden max-w-md flex-1 lg:block">
-          <Search
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
-          />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search menu, snacks, thalis..."
-            className="h-10 w-full rounded-xl border border-gray-200 bg-gray-50 pl-10 pr-4 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-          />
-        </div> */}
-
-        {/* Right actions */}
-        <div className="ml-auto flex items-center gap-2 sm:gap-3">
-          <Link to={"/notification"}>
-            <button className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-orange-50">
-              <Bell size={20} />
-              <span className="absolute right-2.5 top-2 h-2 w-2 rounded-full bg-red-500" />
-            </button>
-          </Link>
-
-          <Link
-            to="/cart"
-            className="relative flex items-center gap-2 rounded-xl bg-orange-100 px-2.5 py-2 text-orange-800 hover:bg-orange-200 lg:px-3"
-          >
-            <ShoppingBag size={20} />
-            {cartCount > 0 && (
-              <>
-                <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-orange-700 text-[10px] font-bold text-white lg:hidden">
-                  {cartCount}
-                </span>
-                <span className="hidden text-left text-[10px] font-bold leading-tight lg:block">
-                  {cartCount} items
-                  <br />₹{cartTotal}
-                </span>
-              </>
-            )}
-          </Link>
-
-          {/* Profile (desktop) */}
-          <Link to={"/profile"}>
-            <div className="hidden items-center gap-2 lg:flex">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-200 text-sm font-bold text-orange-800">
-                {user?.fullName?.charAt(0)?.toUpperCase() || 'U'}
-              </div>
-
-              <div className="text-[11px] leading-tight">
-                <p className="font-bold">
-                  {user?.fullName || 'User'}
-                </p>
-                <p className="text-gray-500">
-                  {user?.email || ''}
-                </p>
-              </div>
-            </div>
-          </Link>
-        </div>
-      </div>
-    </header>
-  )
-}
-
 const Greeting = ({ search, setSearch, user }) => (
   <section className="mt-4 lg:mt-6">
     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:rounded-2xl lg:border lg:border-orange-100 lg:bg-white lg:px-6 lg:py-5">
@@ -394,11 +287,11 @@ const Hero = () => (
           <span className="lg:hidden">⚡ CANTEEN FLASH SALE</span>
           <span className="hidden lg:inline">CAMPUS SPECIAL DEAL</span>
         </span>
-        <span className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-orange-700 lg:bg-black/70 lg:text-white">
+        {/* <span className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-orange-700 lg:bg-black/70 lg:text-white">
           <Timer size={12} />
           <span className="lg:hidden">18m left</span>
           <span className="hidden lg:inline">Offer ends in 02:45:10</span>
-        </span>
+        </span> */}
       </div>
 
       <h2 className="mt-4 text-2xl font-extrabold leading-tight sm:text-3xl lg:text-4xl">
@@ -759,9 +652,9 @@ const BottomNav = () => {
   const { pathname } = useLocation()
   const items = [
     { to: '/dashboard', label: 'Home', icon: Home },
-    { to: '/menu', label: 'Explore', icon: Compass },
+    { to: '/menu', label: 'Menu', icon: Compass },
     { to: '/favourites', label: 'Favourites', icon: Heart },
-    { to: '/orders', label: 'Orders', icon: ReceiptText, badge: 1 },
+    { to: '/orders', label: 'Orders', icon: ReceiptText},
     { to: '/profile', label: 'Profile', icon: User },
   ]
 
@@ -984,13 +877,8 @@ const HomePage = () => {
   return (
     <div className="min-h-screen bg-[#fff8f4] text-[#202b40]">
 
-      <TopBar
-        cartCount={cartCount}
-        cartTotal={cartTotal}
-        search={search}
-        setSearch={setSearch}
-        user={user}
-      />
+      {/* Shared Header */}
+      <Header />
 
       <main className="mx-auto px-4 pb-28 sm:px-6 lg:px-8 lg:pb-0">
 

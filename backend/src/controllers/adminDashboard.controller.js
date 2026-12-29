@@ -72,37 +72,130 @@ export const getDashboard = asyncHandler(async (req, res) => {
 })
 
 
+
 export const getRevenue = asyncHandler(async (req, res) => {
-    const totalRevenue = await Payment.aggregate([
+    const period = req.query.period || "hourly";
+
+    const periodConfig = {
+        hourly: {
+            unit: "hour",
+            range: 24,
+            rangeUnit: "hours",
+            format: "%I %p"
+        },
+        daily: {
+            unit: "day",
+            range: 7,
+            rangeUnit: "days",
+            format: "%d %b"
+        },
+        weekly: {
+            unit: "week",
+            range: 28,
+            rangeUnit: "days",
+            format: "%d %b"
+        },
+        monthly: {
+            unit: "month",
+            range: 12,
+            rangeUnit: "months",
+            format: "%b %Y"
+        }
+    };
+
+    if (!periodConfig[period]) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid period. Use hourly, daily, weekly, or monthly."
+        });
+    }
+
+    const config = periodConfig[period];
+    const startDate = new Date();
+
+    if (config.rangeUnit === "hours") {
+        startDate.setHours(startDate.getHours() - config.range);
+    } else if (config.rangeUnit === "days") {
+        startDate.setDate(startDate.getDate() - config.range);
+    } else {
+        startDate.setMonth(startDate.getMonth() - config.range);
+    }
+
+    const chartData = await Order.aggregate([
         {
             $match: {
-                paymentStatus: "Success"
+                paymentStatus: "Success",
+                createdAt: { $gte: startDate }
             }
         },
         {
             $group: {
-                _id: null,
-                total: {
-                    $sum: "$amount"
+                _id: {
+                    $dateTrunc: {
+                        date: "$createdAt",
+                        unit: config.unit,
+                        timezone: "Asia/Kolkata",
+                        ...(period === "weekly" && {
+                            startOfWeek: "monday"
+                        })
+                    }
+                },
+                revenue: {
+                    $sum: "$totalAmount"
+                },
+                orderCount: {
+                    $sum: 1
                 }
             }
+        },
+        {
+            $sort: {
+                _id: 1
+            }
+        },
+        {
+            $project: {
+                _id: 0,
+                bucket: "$_id",
+                label: {
+                    $dateToString: {
+                        date: "$_id",
+                        format: config.format,
+                        timezone: "Asia/Kolkata"
+                    }
+                },
+                revenue: 1,
+                orderCount: 1
+            }
         }
-    ])
+    ]);
 
-    const revenue = totalRevenue[0]?.total || 0
+    const totalRevenue = chartData.reduce(
+        (total, item) => total + item.revenue,
+        0
+    );
 
     return res.status(200).json(
         new ApiResponse(
             200,
-            revenue,
-            "Revenue fetched Successfully"
+            {
+                period,
+                totalRevenue,
+                chartData
+            },
+            "Revenue fetched successfully"
         )
-    )
-})
+    );
+});
+
 
 
 export const getRecentOrders = asyncHandler(async (req, res) => {
-    const recentOrders = await Order.find().sort({ createdAt: -1 }).limit(10)
+    const recentOrders = await Order.find()
+        .populate("user", "fullName email")
+        .populate("items.food", "name image price")
+        .sort({ createdAt: -1 })
+        .limit(10);
 
     return res.status(200).json(
         new ApiResponse(
@@ -110,8 +203,8 @@ export const getRecentOrders = asyncHandler(async (req, res) => {
             recentOrders,
             "Recent Orders fetched Successfully"
         )
-    )
-})
+    );
+});
 
 
 export const getTopFoods = asyncHandler(async (req, res) => {

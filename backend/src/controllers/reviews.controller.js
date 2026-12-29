@@ -157,3 +157,46 @@ export const deleteReview = asyncHandler(async (req, res) => {
         new ApiResponse(200, {}, "Review deleted successfully")
     );
 });
+
+
+// Admin: Get all reviews
+export const getAllReviewsForAdmin = asyncHandler(async (req, res) => {
+    const reviews = await Review.find()
+        .populate("user", "fullName email profilePic")
+        .populate("food", "name image price")
+        .sort({ createdAt: -1 });
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            reviews,
+            "All reviews fetched successfully"
+        )
+    );
+});
+
+
+// Admin: Delete any review
+export const deleteReviewByAdmin = asyncHandler(async (req, res) => {
+    const { reviewId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(reviewId)) {
+        throw new ApiError(400, "Invalid Review ID");
+    }
+
+    const review = await Review.findById(reviewId);
+
+    if (!review) {
+        throw new ApiError(404, "Review not found");
+    }
+
+    await review.deleteOne();
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            {},
+            "Review deleted successfully by admin"
+        )
+    );
+});

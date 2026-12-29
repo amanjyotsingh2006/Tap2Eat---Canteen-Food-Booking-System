@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ChefHat, MapPin, ChevronDown, Bell, ShoppingBag } from 'lucide-react'
+import { ChefHat, MapPin, ChevronDown, Bell, ShoppingBag, UtensilsCrossed } from 'lucide-react'
 import api from '../services/api' // adjust the path if your folder layout differs
 
 const navLinks = [
@@ -73,7 +73,7 @@ export default function Header({ canteen = 'North Canteen', hideOnMobile = false
         {/* Logo */}
         <Link to="/dashboard" className="flex shrink-0 items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-700 text-white">
-            <ChefHat size={20} />
+            <UtensilsCrossed size={22} />
           </div>
           <span className="text-lg font-extrabold text-orange-800">Tap2Eat</span>
         </Link>

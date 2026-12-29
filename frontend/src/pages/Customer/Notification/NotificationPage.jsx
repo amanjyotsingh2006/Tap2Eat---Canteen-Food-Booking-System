@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 
 import api from "../../../services/api.js";
+import Header from '../../../components/Header.jsx'
 
 /* ---------- notification helpers ---------- */
 
@@ -411,98 +412,8 @@ const Notifications = () => {
   return (
     <div className="min-h-screen bg-orange-50/60 text-stone-800 pb-24 lg:pb-0">
 
-      {/* Desktop header */}
-
-      <header className="hidden lg:flex items-center gap-8 bg-white border-b border-orange-100 px-8 py-3">
-        <div className="flex items-center gap-2 font-bold text-xl text-orange-800">
-          <span className="w-9 h-9 rounded-lg bg-orange-800 text-white grid place-items-center">
-            🍴
-          </span>
-          Tap2Eat
-        </div>
-
-        <nav className="flex gap-6 text-sm">
-          {[
-            "Home",
-            "Menu",
-            "Favourites",
-            "My Orders",
-            "Notifications",
-            "Help",
-          ].map((n) => (
-            <button
-              key={n}
-              onClick={() => {
-                const routes = {
-                  Home: "/",
-                  Menu: "/explore",
-                  Favourites: "/favourites",
-                  "My Orders": "/orders",
-                };
-
-                if (routes[n]) navigate(routes[n]);
-              }}
-              className={
-                n === "Notifications"
-                  ? "text-orange-800 font-semibold border-b-2 border-orange-800 pb-1"
-                  : "hover:text-orange-800"
-              }
-            >
-              {n}
-            </button>
-          ))}
-        </nav>
-
-        <div className="ml-auto flex items-center gap-4">
-          <div className="flex items-center gap-2 rounded-full border border-orange-100 bg-orange-50 px-3 py-1.5 text-sm text-stone-400 w-64">
-            <Search size={14} />
-            Search tokens, dishes…
-          </div>
-
-          <span className="relative">
-            <Bell size={19} />
-
-            {counts.unread > 0 && (
-              <i className="absolute -top-1 -right-1 w-2 h-2 bg-red-600 rounded-full" />
-            )}
-          </span>
-
-          <ShoppingBag size={19} />
-
-          <span className="w-8 h-8 rounded-full bg-orange-200 text-orange-900 grid place-items-center text-xs font-bold">
-            <User size={16} />
-          </span>
-        </div>
-      </header>
-
-      {/* Mobile header */}
-
-      <header className="lg:hidden sticky top-0 z-20 bg-white border-b border-orange-100 flex items-center gap-3 px-4 py-3">
-        <button
-          aria-label="Back"
-          onClick={() => navigate(-1)}
-        >
-          <ArrowLeft size={22} />
-        </button>
-
-        <h1 className="text-xl font-bold">Notifications</h1>
-
-        {counts.unread > 0 && (
-          <span className="text-xs bg-orange-800 text-white rounded-full px-2 py-0.5 font-semibold">
-            {counts.unread} New
-          </span>
-        )}
-
-        <button
-          onClick={markAll}
-          disabled={markingAll || counts.unread === 0}
-          className="ml-auto flex items-center gap-1 text-sm text-orange-800 disabled:opacity-50"
-        >
-          <CheckCheck size={16} />
-
-          {markingAll ? "Marking..." : "Mark all read"}
-        </button>
-      </header>
+      {/* Shared Header */}
+      <Header />
 
       <main className="mx-auto px-4 lg:px-8 pt-4 lg:pt-6">
 
@@ -564,16 +475,16 @@ const Notifications = () => {
               key={id}
               onClick={() => setTab(id)}
               className={`shrink-0 flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium border ${tab === id
-                  ? "bg-orange-800 text-white border-orange-800"
-                  : "bg-white border-orange-200 hover:bg-orange-50"
+                ? "bg-orange-800 text-white border-orange-800"
+                : "bg-white border-orange-200 hover:bg-orange-50"
                 }`}
             >
               {label}
 
               <span
                 className={`text-xs rounded-full px-1.5 ${tab === id
-                    ? "bg-orange-600"
-                    : "bg-stone-100"
+                  ? "bg-orange-600"
+                  : "bg-stone-100"
                   }`}
               >
                 {counts[id]}
@@ -650,8 +561,8 @@ const Notifications = () => {
                           if (n.unread) markAsRead(n.id);
                         }}
                         className={`rounded-xl border p-4 flex gap-3 sm:gap-4 cursor-pointer transition-colors ${n.unread
-                            ? "bg-orange-50 border-orange-200"
-                            : "bg-white border-orange-100"
+                          ? "bg-orange-50 border-orange-200"
+                          : "bg-white border-orange-100"
                           }`}
                       >
                         {/* Notification icon */}
@@ -910,8 +821,8 @@ const Notifications = () => {
             key={label}
             onClick={() => navigate(path)}
             className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-full ${label === "Orders"
-                ? "bg-orange-800 text-white px-5"
-                : "text-stone-700"
+              ? "bg-orange-800 text-white px-5"
+              : "text-stone-700"
               }`}
           >
             <Icon size={20} />

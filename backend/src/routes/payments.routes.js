@@ -8,18 +8,21 @@ import {
     getPayment,
     refundPayment,
     verifyPayment,
-    collectPayment
+    collectPayment,
+    getAllPaymentsForAdmin
 } from "../controllers/payments.controller.js";
 
 const router = express.Router();
 
+// Admin: Fetch all payments
+router.get("/admin/all", protectRoute, isAdmin, getAllPaymentsForAdmin);
+
+// Customer payment routes
 router.post("/create", protectRoute, createPayment);
-
-// Retained temporarily so old frontend calls receive a clear error.
 router.post("/verify", protectRoute, verifyPayment);
-
 router.get("/:orderId", protectRoute, getPayment);
 
+// Admin payment actions
 router.patch("/collect/:id", protectRoute, isAdmin, collectPayment);
 router.patch("/refund/:id", protectRoute, isAdmin, refundPayment);
 

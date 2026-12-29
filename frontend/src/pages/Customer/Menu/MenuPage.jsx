@@ -28,6 +28,7 @@ import {
   ShieldCheck,
   Check,
 } from 'lucide-react'
+import Header from '../../../components/Header.jsx'
 
 /* ---------------- Mock data (replace with API data) ---------------- */
 
@@ -104,100 +105,100 @@ const Checkbox = ({ checked }) => (
 
 /* ---------------- Header / Navigation ---------------- */
 
-const Header = ({ cartCount, cartTotal, search, setSearch }) => {
-  const { pathname } = useLocation()
+// const Header = ({ cartCount, cartTotal, search, setSearch }) => {
+//   const { pathname } = useLocation()
 
-  return (
-    <header className="sticky top-0 z-30 border-b border-orange-100 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 items-center gap-3 px-4 sm:px-6 lg:gap-8 lg:px-8">
-        <Link to="/" className="flex shrink-0 items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-700 text-white">
-            <ChefHat size={20} />
-          </div>
-          <span className="text-lg font-extrabold text-orange-800">Tap2Eat</span>
-        </Link>
+//   return (
+//     <header className="sticky top-0 z-30 border-b border-orange-100 bg-white/95 backdrop-blur">
+//       <div className="mx-auto flex h-16 items-center gap-3 px-4 sm:px-6 lg:gap-8 lg:px-8">
+//         <Link to="/" className="flex shrink-0 items-center gap-2">
+//           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-700 text-white">
+//             <ChefHat size={20} />
+//           </div>
+//           <span className="text-lg font-extrabold text-orange-800">Tap2Eat</span>
+//         </Link>
 
-        {/* Mobile location pill */}
-        <button className="flex min-w-0 items-center gap-1.5 rounded-lg border border-orange-100 px-2.5 py-1.5 text-xs font-semibold text-gray-700 lg:hidden">
-          <MapPin size={13} className="shrink-0 text-orange-700" />
-          <span className="truncate">North Canteen</span>
-          <ChevronDown size={12} className="shrink-0" />
-        </button>
+//         {/* Mobile location pill */}
+//         <button className="flex min-w-0 items-center gap-1.5 rounded-lg border border-orange-100 px-2.5 py-1.5 text-xs font-semibold text-gray-700 lg:hidden">
+//           <MapPin size={13} className="shrink-0 text-orange-700" />
+//           <span className="truncate">North Canteen</span>
+//           <ChevronDown size={12} className="shrink-0" />
+//         </button>
 
-        {/* Desktop search */}
-        <div className="relative hidden w-[240px] lg:block xl:w-[300px]">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search dosas, meals, chai..."
-            className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-          />
-        </div>
+//         {/* Desktop search */}
+//         <div className="relative hidden w-[240px] lg:block xl:w-[300px]">
+//           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+//           <input
+//             value={search}
+//             onChange={(e) => setSearch(e.target.value)}
+//             placeholder="Search dosas, meals, chai..."
+//             className="h-10 w-full rounded-xl border border-gray-200 bg-white pl-10 pr-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+//           />
+//         </div>
 
-        {/* Desktop nav */}
-        <nav className="hidden flex-1 items-center justify-center gap-8 lg:flex">
-          {navLinks.map((l) => {
-            const active = pathname === l.to
-            return (
-              <Link
-                key={l.to}
-                to={l.to}
-                className={`border-b-2 py-5 text-sm font-semibold transition ${active
-                  ? 'border-orange-700 text-orange-700'
-                  : 'border-transparent text-gray-600 hover:text-orange-700'
-                  }`}
-              >
-                {l.label}
-              </Link>
-            )
-          })}
-        </nav>
+//         {/* Desktop nav */}
+//         <nav className="hidden flex-1 items-center justify-center gap-8 lg:flex">
+//           {navLinks.map((l) => {
+//             const active = pathname === l.to
+//             return (
+//               <Link
+//                 key={l.to}
+//                 to={l.to}
+//                 className={`border-b-2 py-5 text-sm font-semibold transition ${active
+//                   ? 'border-orange-700 text-orange-700'
+//                   : 'border-transparent text-gray-600 hover:text-orange-700'
+//                   }`}
+//               >
+//                 {l.label}
+//               </Link>
+//             )
+//           })}
+//         </nav>
 
-        {/* Actions */}
-        <div className="ml-auto flex items-center gap-2 sm:gap-3 lg:ml-0">
-          <button className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-orange-50">
-            <Bell size={20} />
-            <span className="absolute right-2.5 top-2 h-2 w-2 rounded-full bg-orange-600" />
-          </button>
+//         {/* Actions */}
+//         <div className="ml-auto flex items-center gap-2 sm:gap-3 lg:ml-0">
+//           <button className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-orange-50">
+//             <Bell size={20} />
+//             <span className="absolute right-2.5 top-2 h-2 w-2 rounded-full bg-orange-600" />
+//           </button>
 
-          <Link
-            to="/cart"
-            className="relative flex items-center gap-2 rounded-xl px-2.5 py-2 text-orange-800 hover:bg-orange-50 lg:border lg:border-orange-200 lg:bg-orange-50 lg:px-3"
-          >
-            <ShoppingBag size={20} />
-            {cartCount > 0 && (
-              <>
-                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-orange-700 text-[10px] font-bold text-white lg:hidden">
-                  {cartCount}
-                </span>
-                <span className="hidden text-left text-[10px] font-bold leading-tight lg:block">
-                  Cart
-                  <br />₹{cartTotal}
-                </span>
-              </>
-            )}
-          </Link>
+//           <Link
+//             to="/cart"
+//             className="relative flex items-center gap-2 rounded-xl px-2.5 py-2 text-orange-800 hover:bg-orange-50 lg:border lg:border-orange-200 lg:bg-orange-50 lg:px-3"
+//           >
+//             <ShoppingBag size={20} />
+//             {cartCount > 0 && (
+//               <>
+//                 <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-orange-700 text-[10px] font-bold text-white lg:hidden">
+//                   {cartCount}
+//                 </span>
+//                 <span className="hidden text-left text-[10px] font-bold leading-tight lg:block">
+//                   Cart
+//                   <br />₹{cartTotal}
+//                 </span>
+//               </>
+//             )}
+//           </Link>
 
-          <Link
-            to="/profile"
-            className="hidden h-10 w-10 items-center justify-center rounded-full border border-orange-200 text-orange-800 lg:flex"
-          >
-            <User size={18} />
-          </Link>
-        </div>
-      </div>
-    </header>
-  )
-}
+//           <Link
+//             to="/profile"
+//             className="hidden h-10 w-10 items-center justify-center rounded-full border border-orange-200 text-orange-800 lg:flex"
+//           >
+//             <User size={18} />
+//           </Link>
+//         </div>
+//       </div>
+//     </header>
+//   )
+// }
 
 const BottomNav = () => {
   const { pathname } = useLocation()
   const items = [
-    { to: '/', label: 'Home', icon: Home },
-    { to: '/menu', label: 'Explore', icon: Compass },
+    { to: '/dashboard', label: 'Home', icon: Home },
+    { to: '/menu', label: 'Menu', icon: Compass },
     { to: '/favourites', label: 'Favourites', icon: Heart },
-    { to: '/orders', label: 'Orders', icon: ReceiptText, dot: true },
+    { to: '/orders', label: 'Orders', icon: ReceiptText},
     { to: '/profile', label: 'Profile', icon: User },
   ]
 

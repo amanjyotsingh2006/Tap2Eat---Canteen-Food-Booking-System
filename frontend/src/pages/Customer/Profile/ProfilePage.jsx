@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../../../services/api.js";
 import {
   Camera, MapPin, Plus, ChevronRight, ChevronDown, User, Lock, Bell, CreditCard, UtensilsCrossed,
   Receipt, HelpCircle, LogOut, Pencil, Shield, Smartphone, Mail, Phone, Building2, Settings,
   ArrowLeft, Search, ShoppingBag, Home, Compass, Heart, SlidersHorizontal, IdCard, Store,
   BadgeCheck, Clock, Wallet, X, Check, Eye, EyeOff,
+  ReceiptText,
 } from "lucide-react";
+import Header from "../../../components/Header.jsx";
 
 const inr = (n) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const COUNTERS = ["North Canteen Counter 2", "North Canteen Counter 1", "South Food Court Counter 1", "Night Mess Locker Bay"];
@@ -25,6 +27,49 @@ function Switch({ on, onChange, label }) {
       <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
     </button>
   );
+}
+
+const BottomNav = () => {
+  const { pathname } = useLocation()
+  const items = [
+    { to: '/dashboard', label: 'Home', icon: Home },
+    { to: '/menu', label: 'Menu', icon: Compass },
+    { to: '/favourites', label: 'Favourites', icon: Heart },
+    { to: '/orders', label: 'Orders', icon: ReceiptText},
+    { to: '/profile', label: 'Profile', icon: User },
+  ]
+
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-orange-100 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <ul className="mx-auto grid max-w-xl grid-cols-5">
+        {items.map(({ to, label, icon: Icon, badge }) => {
+          const active = pathname === to
+          return (
+            <li key={to}>
+              <Link
+                to={to}
+                className={`relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${active ? 'text-orange-700' : 'text-gray-600'
+                  }`}
+              >
+                <span
+                  className={`flex h-8 w-14 items-center justify-center rounded-full ${active ? 'bg-orange-100' : ''
+                    }`}
+                >
+                  <Icon size={20} />
+                </span>
+                {badge && (
+                  <span className="absolute right-4 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-orange-700 text-[9px] font-bold text-white">
+                    {badge}
+                  </span>
+                )}
+                {label}
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
 }
 
 function Modal({ title, onClose, children }) {
@@ -309,30 +354,32 @@ const ProfileSettings = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-orange-50/60 text-stone-800 pb-24 lg:pb-0">
-      {/* desktop header */}
-      <header className="hidden lg:flex items-center gap-8 bg-white border-b border-orange-100 px-8 py-3">
-        <span className="font-bold text-xl text-orange-800 flex items-center gap-2"><UtensilsCrossed size={20} />Tap2Eat</span>
-        <nav className="flex gap-6 text-sm">{["Menu", "Campus Dining", "Notifications", "Help"].map((n) => <a key={n} href="#" className="hover:text-orange-800">{n}</a>)}</nav>
-        <div className="ml-auto flex items-center gap-4">
-          <div className="flex items-center gap-2 w-60 border border-orange-100 rounded-full bg-orange-50 px-3 py-1.5 text-sm text-stone-400"><Search size={14} />Search dish, canteen, stall…</div>
-          <Bell size={18} />
-          <span className="relative"><ShoppingBag size={18} /><i className="absolute -top-2 -right-2 bg-orange-800 text-white text-[10px] rounded-full w-4 h-4 grid place-items-center not-italic">2</i></span>
-          <span className="flex items-center gap-2 rounded-full bg-orange-50 border border-orange-100 pl-1 pr-3 py-1 text-xs font-semibold">
-            {photo ? <img src={photo} alt="" className="w-7 h-7 rounded-full object-cover" /> : <span className="w-7 h-7 rounded-full bg-orange-200 grid place-items-center text-orange-900">{profile.name[0]}</span>}
-            {profile.name}<ChevronDown size={14} />
-          </span>
-        </div>
-      </header>
+    <div className="min-h-screen bg-orange-50/60 text-stone-800 pb-24 lg:pb-0 lg:mt-0 mt-[-12px]">
 
-      {/* mobile header */}
-      <header className="lg:hidden sticky top-0 z-20 bg-white border-b border-orange-100 flex items-center justify-between px-4 py-3">
-        <button aria-label="Back"><ArrowLeft size={22} /></button>
+      {/* Shared Header */}
+      <Header />
+
+      {/* Mobile Profile Header */}
+      {/* <header className="lg:hidden sticky top-0 z-20 bg-white border-b border-orange-100 flex items-center justify-between px-4 py-3">
+        <button
+          aria-label="Back"
+          onClick={() => navigate(-1)}
+        >
+          <ArrowLeft size={22} />
+        </button>
+
         <h1 className="font-bold text-lg">My Profile</h1>
-        <button aria-label="Settings" onClick={() => setModal("notifs")}><Settings size={22} /></button>
-      </header>
+
+        <button
+          aria-label="Settings"
+          onClick={() => setModal("notifs")}
+        >
+          <Settings size={22} />
+        </button>
+      </header> */}
 
       <main className="mx-auto px-4 lg:px-8 py-4 lg:py-6">
+        {/* Keep all your existing profile content */}
         <p className="hidden lg:block text-xs text-stone-500 mb-5">Home › Account › <span className="text-orange-800 font-medium">Profile & Settings</span></p>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPhoto} />
 
@@ -530,11 +577,7 @@ const ProfileSettings = () => {
       </footer>
 
       {/* mobile bottom nav */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-orange-100 flex justify-around items-center py-2 text-[11px]">
-        {[[Home, "Home"], [Compass, "Explore"], [Heart, "Favourites"], [Receipt, "Orders"], [User, "Profile"]].map(([I, l]) => (
-          <button key={l} className={`flex flex-col items-center gap-0.5 ${l === "Profile" ? "bg-orange-800 text-white rounded-full px-5 py-2" : "text-stone-700"}`}><I size={19} />{l}</button>
-        ))}
-      </nav>
+      <BottomNav />
 
       {/* ===== modals ===== */}
       {modal === "topup" && <TopUp balance={balance} onClose={() => setModal(null)} onDone={(a) => { setBalance((b) => b + a); setModal(null); say(`${inr(a)} added to your dining card`); }} />}

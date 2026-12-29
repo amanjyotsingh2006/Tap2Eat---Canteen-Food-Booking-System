@@ -11,54 +11,80 @@ import { generateAccessToken, generateRefreshToken } from "../tokens/generateTok
 import googleClient from "../config/google.js";
 
 
+
 export const register = asyncHandler(async (req, res) => {
-    const { email, fullName, password, confirmPassword, phone } = req.body
+    const {
+        email,
+        fullName,
+        password,
+        confirmPassword,
+        phone,
+        role = "user",
+        adminCode
+    } = req.body;
 
     if (!email || !fullName || !password || !confirmPassword || !phone) {
-        throw new ApiError(400, "All fields are required")
+        throw new ApiError(400, "All fields are required");
     }
 
-    const normalizedEmail = email.trim().toLowerCase()
-    const trimmedName = fullName.trim()
+    const normalizedEmail = email.trim().toLowerCase();
+    const trimmedName = fullName.trim();
 
-    // Validate email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!["user", "admin"].includes(role)) {
+        throw new ApiError(400, "Invalid account role");
+    }
+
+    // Admin registration requires a server-side invitation code.
+    if (role === "admin") {
+        if (!process.env.ADMIN_REGISTRATION_CODE) {
+            throw new ApiError(403, "Admin registration is currently disabled");
+        }
+
+        if (!adminCode || adminCode !== process.env.ADMIN_REGISTRATION_CODE) {
+            throw new ApiError(403, "Invalid admin registration code");
+        }
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(normalizedEmail)) {
-        throw new ApiError(400, "Invalid email")
+        throw new ApiError(400, "Invalid email");
     }
 
-    // Validate full name
-    if (!trimmedName) {
-        throw new ApiError(400, "Full name is required")
+    if (trimmedName.length < 3) {
+        throw new ApiError(400, "Full name must contain at least 3 characters");
     }
 
-    // Validate phone
     if (!/^\d{10}$/.test(phone)) {
-        throw new ApiError(400, "Phone must be exactly 10 digits")
+        throw new ApiError(400, "Phone must be exactly 10 digits");
     }
 
-    // Validate password
-    if (password.length < 6) {
-        throw new ApiError(400, "Password must be at least 6 characters")
+    if (password.length < 8) {
+        throw new ApiError(400, "Password must be at least 8 characters");
+    }
+
+    if (!/[A-Z]/.test(password) ||
+        !/[a-z]/.test(password) ||
+        !/[0-9]/.test(password) ||
+        !/[^A-Za-z0-9]/.test(password)) {
+        throw new ApiError(400, "Password must contain uppercase, lowercase, number and special character");
     }
 
     if (password !== confirmPassword) {
-        throw new ApiError(400, "Passwords do not match")
+        throw new ApiError(400, "Passwords do not match");
     }
 
-    // Check existing user
     const existingUser = await User.findOne({
         email: normalizedEmail
-    })
+    });
 
     if (existingUser) {
-        throw new ApiError(409, "User already exists")
+        throw new ApiError(409, "User already exists");
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10)
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-    const avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(trimmedName)}`
+    const avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(trimmedName)}`;
 
     const user = await User.create({
         fullName: trimmedName,
@@ -66,11 +92,11 @@ export const register = asyncHandler(async (req, res) => {
         phone,
         password: hashedPassword,
         profilePic: avatar,
-        role: "user"
-    })
+        role
+    });
 
     const registeredUser = await User.findById(user._id)
-        .select("-password -refreshToken")
+        .select("-password -refreshToken");
 
     return res.status(201).json(
         new ApiResponse(
@@ -78,8 +104,8 @@ export const register = asyncHandler(async (req, res) => {
             registeredUser,
             "User registered successfully"
         )
-    )
-})
+    );
+});
 
 
 

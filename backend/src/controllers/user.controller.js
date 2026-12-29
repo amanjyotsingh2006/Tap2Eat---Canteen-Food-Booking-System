@@ -95,3 +95,14 @@ export const updatePassword = asyncHandler(async (req, res) => {
         new ApiResponse(200, null, "Password changed successfully")
     );
 });
+
+
+export const getAllUsers = asyncHandler(async (req, res) => {
+    const users = await User.find()
+        .select("-password -refreshToken")
+        .sort({ createdAt: -1 });
+
+    return res
+        .status(200)
+        .json(new ApiResponse(200, users, "Customers fetched successfully"));
+});

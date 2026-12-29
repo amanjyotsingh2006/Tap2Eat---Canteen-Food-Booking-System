@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import api from '../../../services/api.js'
@@ -31,7 +32,6 @@ import {
 import Header from '../../../components/Header.jsx'
 
 /* ----------------------------- Placeholder data ---------------------------- */
-// Replace these with your own images (e.g. put files in /public/images).
 const IMG = {
   dosa: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=1200&q=80',
   chutney: 'https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=800&q=80',
@@ -54,7 +54,6 @@ const SPICE_LEVELS = [
   { id: 'spicy', desktop: ['Spicy Andhra', 'Extra green chili'], mobile: ['Spicy', 'Extra Chili'] },
 ]
 
-// price is shared between desktop and mobile; edit names/prices to taste
 const EXTRAS = [
   {
     id: 'chutney',
@@ -72,13 +71,6 @@ const EXTRAS = [
   },
 ]
 
-const RELATED = [
-  { name: 'Medu Vada Sambar (2 pcs)', mobileName: 'Medu Vada (1 pc)', desc: 'Crisp lentil donuts with hot sambar', price: 70, mobilePrice: 35, tag: 'VEG', rating: 4.8, img: IMG.vada },
-  { name: 'Filter Coffee (Brass Tumbler)', mobileName: 'Filter Coffee', desc: 'Chicory blend brewed fresh in milk', price: 25, mobilePrice: 25, tag: 'BEVERAGE', rating: 4.9, img: IMG.coffee },
-  { name: 'Paneer Butter Masala Combo', mobileName: 'Paneer Combo', desc: 'With 2 butter phulkas & jeera rice', price: 140, mobilePrice: 140, tag: 'COMBO', rating: 4.8, img: IMG.paneer },
-  { name: 'Kesar Mango Lassi', mobileName: 'Kesar Mango Lassi', desc: 'Clay kulhad with pistachios & saffron', price: 50, mobilePrice: 50, tag: 'CHILLED', rating: 4.9, img: IMG.lassi },
-]
-
 const NUTRITION = [
   { label: 'Calories', value: '340', unit: 'kcal' },
   { label: 'Protein', value: '8g', unit: 'plant source' },
@@ -86,23 +78,7 @@ const NUTRITION = [
   { label: 'Fats', value: '12g', unit: 'pure ghee' },
 ]
 
-const BASE_PRICE = 90
-
 /* ------------------------------- Small parts ------------------------------- */
-const Logo = ({ size = 'md' }) => (
-  <Link to="/" className="flex items-center gap-2">
-    <span
-      className={`flex items-center justify-center rounded-xl bg-[#a63a0f] text-white ${size === 'md' ? 'h-[50px] w-[50px]' : 'h-10 w-10'
-        }`}
-    >
-      <UtensilsCrossed size={size === 'md' ? 22 : 18} />
-    </span>
-    <span className={`font-bold text-[#a63a0f] ${size === 'md' ? 'text-[28px]' : 'text-2xl'}`}>
-      Tap2Eat
-    </span>
-  </Link>
-)
-
 const Checkbox = ({ checked }) => (
   <span
     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${checked ? 'border-[#a63a0f] bg-[#a63a0f]' : 'border-[#d9bfb3] bg-white'
@@ -133,6 +109,9 @@ const FoodDetailPage = () => {
   const [liked, setLiked] = useState(false)
   const [favouriteLoading, setFavouriteLoading] = useState(false)
 
+  const [relatedFoods, setRelatedFoods] = useState([])
+  const [relatedLoading, setRelatedLoading] = useState(false)
+
   // Fetch food details
   useEffect(() => {
     const fetchFoodDetails = async () => {
@@ -141,7 +120,6 @@ const FoodDetailPage = () => {
         setError('')
 
         const response = await api.get(`/foods/${id}`)
-
         const foodData = response.data?.data
 
         if (!foodData) {
@@ -192,7 +170,63 @@ const FoodDetailPage = () => {
     }
   }, [id])
 
-  // Get dynamic food information
+
+  // Fetch related foods from backend
+  useEffect(() => {
+    const fetchRelatedFoods = async () => {
+      if (!food?._id) return
+
+      try {
+        setRelatedLoading(true)
+
+        const response = await api.get('/foods')
+
+        const payload = response.data?.data
+
+        const foods = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.foods)
+            ? payload.foods
+            : Array.isArray(response.data?.foods)
+              ? response.data.foods
+              : []
+
+        // Get current food category ID
+        const currentCategoryId = String(
+          food.category?._id || food.category || ''
+        )
+
+        // Find other available foods from the same category
+        const filteredFoods = foods.filter((item) => {
+          const itemCategoryId = String(
+            item.category?._id || item.category || ''
+          )
+
+          return (
+            String(item._id) !== String(food._id) &&
+            currentCategoryId !== '' &&
+            itemCategoryId === currentCategoryId &&
+            item.available === 'Yes'
+          )
+        })
+
+        setRelatedFoods(filteredFoods.slice(0, 4))
+      } catch (err) {
+        console.error(
+          'Related foods fetching failed:',
+          err.response?.data?.message || err.message
+        )
+
+        setRelatedFoods([])
+      } finally {
+        setRelatedLoading(false)
+      }
+    }
+
+    fetchRelatedFoods()
+  }, [food])
+
+  // Dynamic food information
   const foodName = food?.name || 'Food Item'
   const foodDescription = food?.description || ''
   const basePrice = Number(food?.price ?? 0)
@@ -208,16 +242,26 @@ const FoodDetailPage = () => {
       ? food.category?.name
       : food?.category
 
-  const total = useMemo(() => {
-    return basePrice * qty
-  }, [basePrice, qty])
+  const total = useMemo(() => basePrice * qty, [basePrice, qty])
 
-  const toggleExtra = (id) => {
+  const toggleExtra = (extraId) => {
     setSelectedExtras((prev) =>
-      prev.includes(id)
-        ? prev.filter((x) => x !== id)
-        : [...prev, id]
+      prev.includes(extraId)
+        ? prev.filter((x) => x !== extraId)
+        : [...prev, extraId]
     )
+  }
+
+  // Navigate to the reviews page for this food
+  const handleOpenReviews = () => {
+    if (!food?._id) {
+      alert('Food information is missing')
+      return
+    }
+
+    navigate(`/food-review/${food._id}`, {
+      state: { food },
+    })
   }
 
   // Add food to cart
@@ -230,13 +274,12 @@ const FoodDetailPage = () => {
     try {
       setAddingToCart(true)
 
-      const response = await api.post('/cart/add', {
+      await api.post('/cart/add', {
         foodId: food._id,
         quantity: qty,
       })
 
-      navigate("/cart")
-
+      navigate('/cart')
     } catch (err) {
       console.error('Add to cart error:', err)
 
@@ -255,6 +298,32 @@ const FoodDetailPage = () => {
     }
   }
 
+  // Add or remove food from favourites
+  const handleToggleFavourite = async () => {
+    if (!food?._id || favouriteLoading) return
+
+    try {
+      setFavouriteLoading(true)
+
+      if (liked) {
+        await api.delete(`/favourites/delete/${food._id}`)
+        setLiked(false)
+      } else {
+        await api.post(`/favourites/add/${food._id}`)
+        setLiked(true)
+      }
+    } catch (err) {
+      console.error('Favourite update failed:', err)
+
+      alert(
+        err.response?.data?.message ||
+        'Unable to update favourites. Please try again.'
+      )
+    } finally {
+      setFavouriteLoading(false)
+    }
+  }
+
   const QtyControl = ({ className = '', compact = false }) => (
     <div className={`flex items-center justify-between rounded-xl border border-[#f0d5c8] bg-[#fbf1ec] ${className}`}>
       <button
@@ -266,7 +335,9 @@ const FoodDetailPage = () => {
       >
         <Minus size={16} />
       </button>
-      <span className={`text-center font-semibold ${compact ? 'w-8' : 'flex-1'}`}>{qty}</span>
+      <span className={`text-center font-semibold ${compact ? 'w-8' : 'flex-1'}`}>
+        {qty}
+      </span>
       <button
         type="button"
         aria-label="Increase quantity"
@@ -306,35 +377,8 @@ const FoodDetailPage = () => {
     )
   }
 
-  // Add or remove food from favourites
-  const handleToggleFavourite = async () => {
-    if (!food?._id || favouriteLoading) return
-
-    try {
-      setFavouriteLoading(true)
-
-      if (liked) {
-        await api.delete(`/favourites/delete/${food._id}`)
-        setLiked(false)
-      } else {
-        await api.post(`/favourites/add/${food._id}`)
-        setLiked(true)
-      }
-    } catch (err) {
-      console.error('Favourite update failed:', err)
-
-      alert(
-        err.response?.data?.message ||
-        'Unable to update favourites. Please try again.'
-      )
-    } finally {
-      setFavouriteLoading(false)
-    }
-  }
-
   return (
     <div className="min-h-screen bg-[#fff7f4] pb-24 text-[#2a1a14] lg:pb-0">
-      {/* ======================= DESKTOP NAVBAR ======================= */}
       <Header />
 
       {/* ======================= MOBILE HERO ======================= */}
@@ -368,40 +412,52 @@ const FoodDetailPage = () => {
             />
           </button>
         </div>
-      </div>
 
-      <div className="absolute bottom-10 left-4 flex gap-2">
-        <span className="flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#2a1a14]">
-          <span className="flex h-4 w-4 items-center justify-center rounded-sm border-2 border-green-600">
-            <span className="h-1.5 w-1.5 rounded-full bg-green-600" />
+        <div className="absolute bottom-10 left-4 flex gap-2">
+          <span className="flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#2a1a14]">
+            <span className="flex h-4 w-4 items-center justify-center rounded-sm border-2 border-green-600">
+              <span className="h-1.5 w-1.5 rounded-full bg-green-600" />
+            </span>
+            100% Veg
           </span>
-          100% Veg
-        </span>
-        <span className="flex items-center gap-1.5 rounded-full bg-[#a63a0f] px-3 py-1.5 text-xs font-semibold text-white">
-          <Zap size={12} />
-          5m Prep
-        </span>
+          <span className="flex items-center gap-1.5 rounded-full bg-[#a63a0f] px-3 py-1.5 text-xs font-semibold text-white">
+            <Zap size={12} />
+            5m Prep
+          </span>
+        </div>
       </div>
-      {/* </div> */}
 
       {/* ======================= MOBILE CONTENT ======================= */}
       <div className="relative -mt-6 rounded-t-[28px] bg-[#fffdfc] px-4 pb-8 pt-5 lg:hidden">
         <div className="flex items-center justify-between text-xs text-[#4a2c20]">
           <span>South Indian • Breakfast & All-Day</span>
-          <span className="rounded-full bg-[#fde3d6] px-3 py-1 font-semibold text-[#a63a0f]">Counter 2</span>
+          <span className="rounded-full bg-[#fde3d6] px-3 py-1 font-semibold text-[#a63a0f]">
+            Counter 2
+          </span>
         </div>
 
         <h1 className="mt-2 text-[28px] font-extrabold tracking-tight">
           {foodName}
         </h1>
 
-        <div className="mt-2 flex items-center justify-between">
+        {/* Mobile rating and Add Review button */}
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs text-[#4a2c20]">
             <span className="flex items-center gap-1 rounded bg-[#a63a0f] px-2 py-1 text-xs font-bold text-white">
-              4.9 <Star size={11} />
+              <Star size={11} />
+              Reviews
             </span>
-            (1.2k reviews • 3.4k ordered)
+            Customer reviews
           </div>
+
+          <button
+            type="button"
+            onClick={handleOpenReviews}
+            className="rounded-lg bg-[#fde3d6] px-3 py-2 text-xs font-bold text-[#a63a0f]"
+          >
+            Add Review →
+          </button>
+
           <span className="flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
             <span className="h-1.5 w-1.5 rounded-full bg-green-600" />
             In Stock
@@ -412,7 +468,9 @@ const FoodDetailPage = () => {
           <div className="flex items-baseline gap-2">
             <span className="text-[34px] font-extrabold leading-none">₹{basePrice}</span>
             <span className="text-sm text-[#6b4a3c] line-through">₹{basePrice}</span>
-            <span className="rounded bg-[#fde3d6] px-2 py-0.5 text-xs font-semibold text-[#a63a0f]">Save ₹20</span>
+            <span className="rounded bg-[#fde3d6] px-2 py-0.5 text-xs font-semibold text-[#a63a0f]">
+              Save ₹20
+            </span>
           </div>
           <span className="text-xs italic text-[#4a2c20]">Campus tax incl.</span>
         </div>
@@ -421,7 +479,6 @@ const FoodDetailPage = () => {
           {foodDescription}
         </p>
 
-        {/* Wait card */}
         <div className="mt-5 flex items-center gap-4 rounded-xl border border-[#f0d5c8] bg-[#fbf1ec] p-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fde3d6] text-[#a63a0f]">
             <Timer size={20} />
@@ -433,8 +490,9 @@ const FoodDetailPage = () => {
           <span className="text-sm font-bold text-[#a63a0f]">~6 mins wait</span>
         </div>
 
-        {/* Nutritional balance */}
-        <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-[#4a2c20]">Nutritional Balance</p>
+        <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-[#4a2c20]">
+          Nutritional Balance
+        </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {['340 kcal', '8g Protein', '100% Veg', 'Gluten-Free'].map((c) => (
             <span key={c} className="rounded-full bg-[#f6eeea] px-4 py-1.5 text-xs font-medium text-[#4a2c20]">
@@ -446,7 +504,9 @@ const FoodDetailPage = () => {
         {/* Spice */}
         <div className="mt-6 flex items-center justify-between">
           <h2 className="text-lg font-bold">Choose Spice Level</h2>
-          <span className="rounded bg-[#fde3d6] px-2 py-0.5 text-xs font-semibold text-[#a63a0f]">Required</span>
+          <span className="rounded bg-[#fde3d6] px-2 py-0.5 text-xs font-semibold text-[#a63a0f]">
+            Required
+          </span>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {SPICE_LEVELS.map((s) => (
@@ -483,14 +543,16 @@ const FoodDetailPage = () => {
                 <span className="block text-sm font-semibold">{e.mobileName}</span>
                 <span className="block text-xs text-[#4a2c20]">{e.mobileDesc}</span>
               </span>
-              <span className="text-sm font-semibold">+₹{basePrice}</span>
+              <span className="text-sm font-semibold">+₹{e.price}</span>
             </button>
           ))}
         </div>
 
         {/* Ingredients */}
         <div className="mt-6 border-t border-[#f3e4dc] pt-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#4a2c20]">Authentic Ingredients</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#4a2c20]">
+            Authentic Ingredients
+          </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {['Rice', 'Urad Dal', 'Potatoes', 'Mustard Seeds', 'Curry Leaves', 'Pure Ghee'].map((i) => (
               <span key={i} className="rounded-lg bg-[#f6eeea] px-3 py-1.5 text-sm text-[#4a2c20]">
@@ -501,24 +563,66 @@ const FoodDetailPage = () => {
         </div>
 
         {/* Often paired with */}
+        {/* Often Paired With */}
         <div className="mt-6 flex items-center justify-between">
           <h2 className="text-lg font-bold">Often Paired With</h2>
-          <span className="text-xs font-semibold text-[#a63a0f]">Campus Specials</span>
+          <span className="text-xs font-semibold text-[#a63a0f]">
+            Related Foods
+          </span>
         </div>
+
         <div className="-mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-2">
-          {[RELATED[1], RELATED[0], RELATED[3]].map((r) => (
-            <div key={r.name} className="w-[170px] shrink-0 rounded-2xl border border-[#f0d5c8] bg-white p-2">
-              <img src={foodImage} alt={r.mobileName} className="h-[100px] w-full rounded-xl object-cover" />
-              <p className="mt-2 text-sm font-semibold">{r.mobileName}</p>
-              <p className="text-[11px] text-[#4a2c20]">{r.desc.split(' ').slice(0, 2).join(' ')}</p>
-              <div className="mt-2 flex items-center justify-between">
-                <span className="text-sm font-bold">₹{basePrice}</span>
-                <button type="button" className="rounded-md bg-[#f6eeea] px-3 py-1 text-xs font-semibold text-[#a63a0f]">
-                  + Add
-                </button>
+          {relatedLoading ? (
+            <p className="py-4 text-sm text-[#4a2c20]">
+              Loading related foods...
+            </p>
+          ) : relatedFoods.length > 0 ? (
+            relatedFoods.slice(0, 3).map((r) => (
+              <div
+                key={r._id}
+                className="w-[170px] shrink-0 rounded-2xl border border-[#f0d5c8] bg-white p-2"
+              >
+                <Link to={`/food-detail/${r._id}`}>
+                  {r.image || r.imageUrl || r.foodImage ? (
+                    <img
+                      src={r.image || r.imageUrl || r.foodImage}
+                      alt={r.name}
+                      className="h-[100px] w-full rounded-xl object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-[100px] items-center justify-center rounded-xl bg-[#f6eeea] text-xs text-[#6b4a3c]">
+                      No image available
+                    </div>
+                  )}
+
+                  <p className="mt-2 text-sm font-semibold">
+                    {r.name}
+                  </p>
+
+                  <p className="mt-1 line-clamp-2 text-[11px] text-[#4a2c20]">
+                    {r.description}
+                  </p>
+                </Link>
+
+                <div className="mt-2 flex items-center justify-between">
+                  <span className="text-sm font-bold">
+                    ₹{r.price}
+                  </span>
+
+                  <Link
+                    to={`/food-detail/${r._id}`}
+                    className="rounded-md bg-[#f6eeea] px-3 py-1 text-xs font-semibold text-[#a63a0f]"
+                  >
+                    View
+                  </Link>
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          ) : (
+            <p className="py-4 text-sm text-[#6b4a3c]">
+              No related foods available right now.
+            </p>
+          )}
         </div>
       </div>
 
@@ -541,8 +645,6 @@ const FoodDetailPage = () => {
 
       {/* ======================= DESKTOP CONTENT ======================= */}
       <main className="mx-auto hidden max-w-[1600px] px-10 pb-16 pt-8 lg:block">
-        {/* Breadcrumb */}
-
         <nav className="flex items-center gap-3 text-sm text-[#4a2c20]">
           <Link to="/dashboard" className="flex items-center gap-2 hover:text-[#a63a0f]">
             <Home size={15} /> Home
@@ -556,13 +658,13 @@ const FoodDetailPage = () => {
         </nav>
 
         <div className="mt-6 grid grid-cols-2 items-start gap-[50px]">
-          {/* ---------- LEFT COLUMN ---------- */}
+          {/* LEFT COLUMN */}
           <div>
             <div className="overflow-hidden rounded-2xl border border-[#f0d5c8] bg-white">
               <div className="relative h-[550px]">
                 <img
                   src={foodImage}
-                  alt={GALLERY[activeImage].label}
+                  alt={foodName}
                   className="h-full w-full object-cover"
                 />
 
@@ -599,7 +701,7 @@ const FoodDetailPage = () => {
 
             {/* Thumbnails */}
             <div className="mt-5 grid grid-cols-3 gap-3">
-              {GALLERY.map((g, i) => (
+              {/* {GALLERY.map((g, i) => (
                 <button
                   key={g.label}
                   type="button"
@@ -607,12 +709,12 @@ const FoodDetailPage = () => {
                   className={`relative h-[178px] overflow-hidden rounded-xl border-2 transition ${activeImage === i ? 'border-[#a63a0f]' : 'border-[#f0d5c8]'
                     }`}
                 >
-                  <img src={foodImage} alt={g.label} className="h-full w-full object-cover" />
+                  <img src={g.src} alt={g.label} className="h-full w-full object-cover" />
                   <span className="absolute bottom-2 right-2 rounded-md bg-white/95 px-2 py-1 text-[11px] font-semibold text-[#a63a0f]">
                     {g.label}
                   </span>
                 </button>
-              ))}
+              ))} */}
             </div>
 
             {/* Trust strip */}
@@ -659,7 +761,7 @@ const FoodDetailPage = () => {
             </div>
           </div>
 
-          {/* ---------- RIGHT COLUMN ---------- */}
+          {/* RIGHT COLUMN */}
           <div className="rounded-2xl border border-[#f0d5c8] bg-white p-8">
             <div className="flex flex-wrap items-center gap-3">
               <span className="rounded-full bg-[#f6eeea] px-4 py-1.5 text-xs font-medium text-[#4a2c20]">
@@ -678,19 +780,20 @@ const FoodDetailPage = () => {
             <h1 className="mt-4 text-[42px] font-extrabold leading-tight tracking-tight">
               {foodName}
             </h1>
-            <p className="mt-1 text-lg text-[#4a2c20]">
-              {foodDescription}
-            </p>
+            <p className="mt-1 text-lg text-[#4a2c20]">{foodDescription}</p>
 
-            <div className="mt-4 flex items-center gap-4 border-b border-[#f0d5c8] pb-4 text-sm">
-              <span className="flex items-center gap-1 rounded bg-[#a63a0f] px-3 py-1 text-sm font-bold text-white">
-                4.9 <Star size={13} className="fill-white" />
-              </span>
-              <span className="font-semibold text-[#a63a0f]">1,240+ campus student reviews</span>
-              <span className="h-1 w-1 rounded-full bg-[#6b4a3c]" />
+            {/* Desktop rating and Write Review button */}
+            <div className="mt-4 flex flex-wrap items-center gap-4 border-b border-[#f0d5c8] pb-4 text-sm">
+              <button onClick={handleOpenReviews}>
+                <span className="flex items-center gap-1 rounded bg-[#a63a0f] px-3 py-1 text-sm font-bold text-white">
+                  <Star size={13} />
+                  Customer Reviews
+                </span>
+              </button>
+
               <span className="flex items-center gap-2 text-[#4a2c20]">
                 <ShieldCheck size={15} />
-                North Canteen Counter 2 Signature
+                Share your experience with this food
               </span>
             </div>
 
@@ -702,10 +805,6 @@ const FoodDetailPage = () => {
               </div>
               <span className="text-xs font-semibold text-[#4a2c20]">Student subsidy applied • Taxes incl.</span>
             </div>
-
-            {/* <p className="mt-6 text-lg leading-8 text-[#4a2c20]">
-              {foodDescription}
-            </p> */}
 
             {/* Add-ons */}
             <h2 className="mt-7 text-lg font-bold">
@@ -721,7 +820,7 @@ const FoodDetailPage = () => {
                 >
                   <Checkbox checked={selectedExtras.includes(e.id)} />
                   <span className="flex-1">{e.desktopName}</span>
-                  <span className="font-semibold text-[#a63a0f]">+₹{basePrice}</span>
+                  <span className="font-semibold text-[#a63a0f]">+₹{e.price}</span>
                 </button>
               ))}
             </div>
@@ -813,7 +912,7 @@ const FoodDetailPage = () => {
           </div>
         </div>
 
-        {/* ---------- YOU MIGHT ALSO LIKE ---------- */}
+        {/* YOU MIGHT ALSO LIKE */}
         <section className="mt-14 border-t border-[#f0d5c8] pt-12">
           <div className="flex items-end justify-between">
             <div>
@@ -821,7 +920,7 @@ const FoodDetailPage = () => {
                 You Might Also Like / Campus Favourites
               </h2>
               <p className="mt-1 text-lg text-[#4a2c20]">
-                Popular accompaniments ordered alongside Crispy Masala Dosa
+                Popular accompaniments ordered alongside {foodName}
               </p>
             </div>
             <Link to="/menu" className="flex items-center gap-2 font-semibold text-[#a63a0f]">
@@ -830,37 +929,67 @@ const FoodDetailPage = () => {
           </div>
 
           <div className="mt-8 grid grid-cols-4 gap-5">
-            {RELATED.map((r) => (
-              <div key={r.name} className="overflow-hidden rounded-2xl border border-[#f0d5c8] bg-white">
-                <div className="relative h-[228px]">
-                  <img
-                    src={foodImage}
-                    alt={foodName}
-                    className="h-full w-full object-cover"
-                  />
-                  <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#4a2c20]">
-                    <span className="h-2 w-2 rounded-full bg-green-600" />
-                    {r.tag}
-                  </span>
-                  <span className="absolute right-3 top-3 flex items-center gap-1 rounded-md bg-white px-2 py-1 text-xs font-bold">
-                    {r.rating} <Star size={11} className="fill-[#a63a0f] text-[#a63a0f]" />
-                  </span>
-                </div>
-                <div className="p-5">
-                  <h3 className="text-lg font-bold">{r.name}</h3>
-                  <p className="mt-1 text-sm text-[#4a2c20]">{r.desc}</p>
-                  <div className="mt-4 flex items-center justify-between border-t border-[#f0d5c8] pt-4">
-                    <span className="text-xl font-extrabold">₹{basePrice}</span>
-                    <button
-                      type="button"
-                      className="flex items-center gap-1 rounded-lg bg-[#f6eeea] px-4 py-2 text-sm font-semibold text-[#a63a0f] hover:bg-[#fde3d6]"
-                    >
-                      <Plus size={14} /> Add
-                    </button>
+            {relatedLoading ? (
+              <p className="col-span-4 py-8 text-center text-[#4a2c20]">
+                Loading related foods...
+              </p>
+            ) : relatedFoods.length > 0 ? (
+              relatedFoods.map((r) => (
+                <div
+                  key={r._id}
+                  className="overflow-hidden rounded-2xl border border-[#f0d5c8] bg-white"
+                >
+                  <Link to={`/food-detail/${r._id}`}>
+                    <div className="relative h-[228px]">
+                      {r.image || r.imageUrl || r.foodImage ? (
+                        <img
+                          src={r.image || r.imageUrl || r.foodImage}
+                          alt={r.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center bg-[#f6eeea] text-sm text-[#6b4a3c]">
+                          No image available
+                        </div>
+                      )}
+
+                      <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#4a2c20]">
+                        <span className="h-2 w-2 rounded-full bg-green-600" />
+                        AVAILABLE
+                      </span>
+                    </div>
+                  </Link>
+
+                  <div className="p-5">
+                    <h3 className="text-lg font-bold">
+                      {r.name}
+                    </h3>
+
+                    <p className="mt-1 line-clamp-2 text-sm text-[#4a2c20]">
+                      {r.description}
+                    </p>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-[#f0d5c8] pt-4">
+                      <span className="text-xl font-extrabold">
+                        ₹{r.price}
+                      </span>
+
+                      <Link
+                        to={`/food-detail/${r._id}`}
+                        className="flex items-center gap-1 rounded-lg bg-[#f6eeea] px-4 py-2 text-sm font-semibold text-[#a63a0f] hover:bg-[#fde3d6]"
+                      >
+                        View Food
+                        <ArrowRight size={14} />
+                      </Link>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="col-span-4 py-8 text-center text-[#6b4a3c]">
+                No related foods available right now.
+              </p>
+            )}
           </div>
         </section>
       </main>
@@ -943,7 +1072,7 @@ const FoodDetailPage = () => {
           </div>
         </div>
       </footer>
-    </div >
+    </div>
   )
 }
 

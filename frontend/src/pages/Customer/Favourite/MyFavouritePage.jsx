@@ -24,7 +24,9 @@ import {
   Compass,
   ReceiptText,
   User,
+  X,
 } from 'lucide-react'
+import Header from '../../../components/Header.jsx'
 
 /* ---------------- Helpers ---------------- */
 
@@ -49,95 +51,95 @@ const navLinks = [
 
 /* ---------------- Header / Navigation ---------------- */
 
-const Header = ({ cartCount, search, setSearch }) => {
-  const { pathname } = useLocation()
+// const Header = ({ cartCount, search, setSearch }) => {
+//   const { pathname } = useLocation()
 
-  return (
-    <header className="sticky top-0 z-30 hidden border-b border-orange-100 bg-white/95 backdrop-blur lg:block">
-      <div className="mx-auto flex h-16 items-center gap-8 px-8">
+//   return (
+//     <header className="sticky top-0 z-30 hidden border-b border-orange-100 bg-white/95 backdrop-blur lg:block">
+//       <div className="mx-auto flex h-16 items-center gap-8 px-8">
 
-        <Link to="/" className="flex shrink-0 items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-700 text-white">
-            <ChefHat size={20} />
-          </div>
-          <span className="text-lg font-extrabold text-orange-800">
-            Tap2Eat
-          </span>
-        </Link>
+//         <Link to="/" className="flex shrink-0 items-center gap-2">
+//           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-700 text-white">
+//             <ChefHat size={20} />
+//           </div>
+//           <span className="text-lg font-extrabold text-orange-800">
+//             Tap2Eat
+//           </span>
+//         </Link>
 
-        <div className="relative w-[260px] xl:w-[340px]">
-          <Search
-            size={15}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
-          />
+//         <div className="relative w-[260px] xl:w-[340px]">
+//           <Search
+//             size={15}
+//             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+//           />
 
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search favourite dishes..."
-            className="h-10 w-full rounded-full border border-orange-100 bg-orange-50/50 pl-10 pr-4 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-          />
-        </div>
+//           <input
+//             value={search}
+//             onChange={(e) => setSearch(e.target.value)}
+//             placeholder="Search favourite dishes..."
+//             className="h-10 w-full rounded-full border border-orange-100 bg-orange-50/50 pl-10 pr-4 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+//           />
+//         </div>
 
-        <nav className="flex flex-1 items-center justify-center gap-8">
-          {navLinks.map((l) => {
-            const active = pathname === l.to
+//         <nav className="flex flex-1 items-center justify-center gap-8">
+//           {navLinks.map((l) => {
+//             const active = pathname === l.to
 
-            return (
-              <Link
-                key={l.to}
-                to={l.to}
-                className={`border-b-2 py-5 text-sm font-semibold transition ${active
-                    ? 'border-orange-700 text-orange-700'
-                    : 'border-transparent text-gray-600 hover:text-orange-700'
-                  }`}
-              >
-                {l.label}
-              </Link>
-            )
-          })}
-        </nav>
+//             return (
+//               <Link
+//                 key={l.to}
+//                 to={l.to}
+//                 className={`border-b-2 py-5 text-sm font-semibold transition ${active
+//                     ? 'border-orange-700 text-orange-700'
+//                     : 'border-transparent text-gray-600 hover:text-orange-700'
+//                   }`}
+//               >
+//                 {l.label}
+//               </Link>
+//             )
+//           })}
+//         </nav>
 
-        <div className="flex items-center gap-3">
+//         <div className="flex items-center gap-3">
 
-          <button
-            className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-orange-50"
-            aria-label="Notifications"
-          >
-            <Bell size={20} />
-          </button>
+//           <button
+//             className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-orange-50"
+//             aria-label="Notifications"
+//           >
+//             <Bell size={20} />
+//           </button>
 
-          <Link
-            to="/cart"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-orange-50"
-          >
-            <ShoppingBag size={20} />
+//           <Link
+//             to="/cart"
+//             className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-orange-50"
+//           >
+//             <ShoppingBag size={20} />
 
-            {cartCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-orange-700 text-[10px] font-bold text-white">
-                {cartCount}
-              </span>
-            )}
-          </Link>
+//             {cartCount > 0 && (
+//               <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-orange-700 text-[10px] font-bold text-white">
+//                 {cartCount}
+//               </span>
+//             )}
+//           </Link>
 
-          <div className="mx-1 h-8 w-px bg-gray-200" />
+//           <div className="mx-1 h-8 w-px bg-gray-200" />
 
-          <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-orange-800">
-              AK
-            </div>
+//           <div className="flex items-center gap-2">
+//             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-orange-800">
+//               AK
+//             </div>
 
-            <div className="text-[11px] leading-tight">
-              <p className="font-bold">Arjun Kumar</p>
-              <p className="text-gray-500">Tap2Eat Student</p>
-            </div>
-          </div>
+//             <div className="text-[11px] leading-tight">
+//               <p className="font-bold">Arjun Kumar</p>
+//               <p className="text-gray-500">Tap2Eat Student</p>
+//             </div>
+//           </div>
 
-        </div>
-      </div>
-    </header>
-  )
-}
+//         </div>
+//       </div>
+//     </header>
+//   )
+// }
 
 /* ---------------- Mobile Top Bar ---------------- */
 
@@ -153,30 +155,36 @@ const MobileTopBar = ({
   return (
     <header className="sticky top-0 z-30 border-b border-orange-100 bg-white/95 backdrop-blur lg:hidden">
 
-      <div className="flex h-14 items-center gap-3 px-4">
+      <div className="flex h-14 w-full items-center px-4">
+        <div className="relative flex w-full items-center">
+          <Search
+            size={19}
+            className="pointer-events-none absolute left-3 text-gray-400"
+          />
 
-        <button
-          onClick={() => navigate(-1)}
-          aria-label="Go back"
-          className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-orange-50"
-        >
-          <ArrowLeft size={20} />
-        </button>
+          <input
+            type="text"
+            placeholder="Search favourite dishes..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="h-10 w-full rounded-full border border-orange-100 bg-orange-50 pl-10 pr-10 text-sm outline-none transition-all focus:border-orange-500 focus:bg-white"
+          />
 
-        <h1 className="text-lg font-extrabold">Favourites</h1>
-
-        <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-bold text-orange-700">
-          {count}
-        </span>
-
-        <button
-          onClick={onToggleSearch}
-          aria-label="Search favourites"
-          className="ml-auto flex h-9 w-9 items-center justify-center rounded-full hover:bg-orange-50"
-        >
-          <Search size={19} />
-        </button>
-
+          {search && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setSearch("");
+              }}
+              aria-label="Clear search"
+              className="absolute right-3 flex h-6 w-6 items-center justify-center rounded-full text-gray-400 hover:bg-orange-100 hover:text-orange-700"
+            >
+              <X size={18} />
+            </button>
+          )}
+        </div>
       </div>
 
       {showSearch && (
@@ -209,7 +217,7 @@ const BottomNav = () => {
 
   const items = [
     { to: '/dashboard', label: 'Home', icon: Home },
-    { to: '/menu', label: 'Explore', icon: Compass },
+    { to: '/menu', label: 'Menu', icon: Compass },
     { to: '/favourites', label: 'Favourites', icon: Heart },
     { to: '/orders', label: 'Orders', icon: ReceiptText },
     { to: '/profile', label: 'Profile', icon: User },
@@ -791,8 +799,8 @@ const FavouritesPage = () => {
           <button
             onClick={() => setCategory('all')}
             className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold ${category === 'all'
-                ? 'border-orange-700 bg-orange-700 text-white'
-                : 'border-orange-200 bg-white text-gray-700'
+              ? 'border-orange-700 bg-orange-700 text-white'
+              : 'border-orange-200 bg-white text-gray-700'
               }`}
           >
             All ({totalSaved})
@@ -804,8 +812,8 @@ const FavouritesPage = () => {
               key={item._id}
               onClick={() => setCategory(String(item._id))}
               className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold ${category === String(item._id)
-                  ? 'border-orange-700 bg-orange-700 text-white'
-                  : 'border-orange-200 bg-white text-gray-700'
+                ? 'border-orange-700 bg-orange-700 text-white'
+                : 'border-orange-200 bg-white text-gray-700'
                 }`}
             >
               {item.name} ({categoryCounts[String(item._id)] || 0})

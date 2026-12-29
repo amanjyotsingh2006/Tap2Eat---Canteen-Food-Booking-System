@@ -178,3 +178,23 @@ export const refundPayment = asyncHandler(async (req, res) => {
         new ApiResponse(200, updatedPayment, "Payment marked as refunded successfully")
     );
 });
+
+
+// Admin: Get all payments
+export const getAllPaymentsForAdmin = asyncHandler(async (req, res) => {
+    const payments = await Payment.find()
+        .populate("user", "fullName email phone")
+        .populate({
+            path: "order",
+            select: "orderNumber items totalAmount status orderStatus deliveryAddress createdAt"
+        })
+        .sort({ createdAt: -1 });
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            payments,
+            "All payments fetched successfully"
+        )
+    );
+});

@@ -38,7 +38,9 @@ const RegisterPage = () => {
     fullName: '',
     password: '',
     confirmPassword: '',
-    phone: ''
+    phone: '',
+    role: 'user',
+    adminCode: ''
   })
 
   const [showPassword, setShowPassword] = useState(false)
@@ -58,7 +60,12 @@ const RegisterPage = () => {
     const fullName = formData.fullName.trim()
     const email = formData.email.trim().toLowerCase()
     const phone = formData.phone.trim()
-    const { password, confirmPassword } = formData
+    const {
+      password,
+      confirmPassword,
+      role,
+      adminCode
+    } = formData
 
     if (!fullName || fullName.length < 3) {
       setErrorMessage('Full name must contain at least 3 characters.')
@@ -74,6 +81,16 @@ const RegisterPage = () => {
 
     if (!/^[0-9]{10}$/.test(phone)) {
       setErrorMessage('Please enter a valid 10-digit phone number.')
+      return
+    }
+
+    if (!['user', 'admin'].includes(role)) {
+      setErrorMessage('Please select a valid account role.')
+      return
+    }
+
+    if (role === 'admin' && !adminCode.trim()) {
+      setErrorMessage('Admin registration code is required.')
       return
     }
 
@@ -115,7 +132,9 @@ const RegisterPage = () => {
         email,
         phone,
         password,
-        confirmPassword
+        confirmPassword,
+        role,
+        ...(role === 'admin' && { adminCode })
       })
 
       console.log('Registration Successful:', response.data)
@@ -127,7 +146,9 @@ const RegisterPage = () => {
         fullName: '',
         password: '',
         confirmPassword: '',
-        phone: ''
+        phone: '',
+        role: 'user',
+        adminCode: ''
       })
 
       setTimeout(() => {
@@ -150,6 +171,9 @@ const RegisterPage = () => {
         setErrorMessage(backendMessage || 'Invalid registration information.')
       } else if (status >= 500) {
         setErrorMessage('Server error. Please try again later.')
+      }
+      else if (status === 403) {
+        setErrorMessage(backendMessage || 'Admin registration is not authorized.')
       } else {
         setErrorMessage(backendMessage || 'Registration failed. Please try again.')
       }
@@ -340,6 +364,65 @@ const RegisterPage = () => {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4 lg:space-y-4">
+
+              {/* Account Role */}
+              <div>
+                <label htmlFor="role" className={labelClass}>
+                  Register As
+                </label>
+
+                <div className="relative">
+                  <Contact size={18} className={iconClass} />
+
+                  <select
+                    id="role"
+                    name="role"
+                    value={formData.role}
+                    onChange={(e) => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        role: e.target.value,
+                        adminCode: ''
+                      }))
+                      setErrorMessage('')
+                    }}
+                    className={`${fieldBox} appearance-none pl-12 pr-4 lg:pl-11`}
+                    required
+                  >
+                    <option value="user">User / Student</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Admin Registration Code */}
+              {formData.role === 'admin' && (
+                <div>
+                  <label htmlFor="adminCode" className={labelClass}>
+                    Admin Registration Code
+                  </label>
+
+                  <div className="relative">
+                    <ShieldCheck size={18} className={iconClass} />
+
+                    <input
+                      id="adminCode"
+                      type="password"
+                      name="adminCode"
+                      value={formData.adminCode}
+                      onChange={handleChange}
+                      placeholder="Enter admin registration code"
+                      required
+                      className={`${fieldBox} pl-12 pr-4 lg:pl-11`}
+                    />
+                  </div>
+
+                  <p className="mt-2 text-xs text-[#9b8478]">
+                    Admin access requires an authorized registration code.
+                  </p>
+                </div>
+              )}
+
               {/* Full Name */}
               <div>
                 <label htmlFor="fullName" className={labelClass}>
@@ -441,9 +524,8 @@ const RegisterPage = () => {
                     {[0, 1, 2].map((i) => (
                       <span
                         key={i}
-                        className={`h-1 w-11 rounded-full ${
-                          i < strength ? 'bg-orange-500' : 'bg-[#eadfd9]'
-                        }`}
+                        className={`h-1 w-11 rounded-full ${i < strength ? 'bg-orange-500' : 'bg-[#eadfd9]'
+                          }`}
                       />
                     ))}
                   </div>
@@ -483,11 +565,10 @@ const RegisterPage = () => {
 
                 {formData.confirmPassword && (
                   <p
-                    className={`mt-2 text-xs ${
-                      formData.password === formData.confirmPassword
-                        ? 'text-green-600'
-                        : 'text-red-500'
-                    }`}
+                    className={`mt-2 text-xs ${formData.password === formData.confirmPassword
+                      ? 'text-green-600'
+                      : 'text-red-500'
+                      }`}
                   >
                     {formData.password === formData.confirmPassword
                       ? 'Passwords match'

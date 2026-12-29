@@ -19,6 +19,8 @@ import {
   User,
   ShoppingCart,
   MapPin,
+  Home,
+  Heart,
 } from 'lucide-react'
 
 import api from '../../../services/api.js'
@@ -187,22 +189,21 @@ const MobileTopBar = () => {
   )
 }
 
-const BottomNav = ({ cartCount, activeOrders }) => {
+const BottomNav = () => {
   const { pathname } = useLocation()
-
   const items = [
-    { to: '/menu', label: 'Explore', icon: Compass },
-    { to: '/orders', label: 'Orders', icon: ReceiptText, badge: activeOrders },
-    { to: '/cart', label: 'Cart', icon: ShoppingCart, badge: cartCount },
+    { to: '/dashboard', label: 'Home', icon: Home },
+    { to: '/menu', label: 'Menu', icon: Compass },
+    { to: '/favourites', label: 'Favourites', icon: Heart },
+    { to: '/orders', label: 'Orders', icon: ReceiptText },
     { to: '/profile', label: 'Profile', icon: User },
   ]
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-orange-100 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-      <ul className="mx-auto grid max-w-xl grid-cols-4">
+      <ul className="mx-auto grid max-w-xl grid-cols-5">
         {items.map(({ to, label, icon: Icon, badge }) => {
           const active = pathname === to
-
           return (
             <li key={to}>
               <Link
@@ -211,18 +212,16 @@ const BottomNav = ({ cartCount, activeOrders }) => {
                   }`}
               >
                 <span
-                  className={`flex h-8 w-14 items-center justify-center rounded-full ${active ? 'bg-orange-600 text-white' : ''
+                  className={`flex h-8 w-14 items-center justify-center rounded-full ${active ? 'bg-orange-100' : ''
                     }`}
                 >
                   <Icon size={20} />
                 </span>
-
-                {badge > 0 && (
-                  <span className="absolute right-5 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-700 px-1 text-[9px] font-bold text-white ring-2 ring-white">
+                {badge && (
+                  <span className="absolute right-4 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-orange-700 text-[9px] font-bold text-white">
                     {badge}
                   </span>
                 )}
-
                 {label}
               </Link>
             </li>
@@ -270,6 +269,7 @@ const OrderCard = ({
   cancellingId,
   reorderingId,
 }) => {
+  const navigate = useNavigate()
   const cfg = statusConfig[order.status] || statusConfig.pending
 
   const isActive = ['ready', 'preparing', 'pending'].includes(
@@ -331,8 +331,8 @@ const OrderCard = ({
             <div className="min-w-0">
               <p
                 className={`text-sm font-semibold leading-snug ${cancelled
-                    ? 'text-red-700 line-through decoration-red-300'
-                    : ''
+                  ? 'text-red-700 line-through decoration-red-300'
+                  : ''
                   }`}
               >
                 {order.summary}
@@ -382,6 +382,12 @@ const OrderCard = ({
           </div>
 
           <div className="flex flex-wrap gap-2 md:justify-end">
+            <button
+              onClick={() => navigate(`/order-track/${order.id}`)}
+              className="rounded-lg border border-orange-200 px-3 py-2 text-xs font-semibold text-orange-700 hover:bg-orange-50"
+            >
+              Track Order
+            </button>
             {order.cancellable && (
               <button
                 onClick={() => onCancel(order.id)}
@@ -670,21 +676,16 @@ const OrdersPage = () => {
 
   return (
     <div className="min-h-screen bg-[#fff8f4] text-[#202b40]">
-      <Header cartCount={cartCount} hideOnMobile />
-      <MobileTopBar />
+      <Header cartCount={cartCount} />
 
       <main className="mx-auto px-4 pb-28 sm:px-6 lg:px-8 lg:pb-0">
         {/* Breadcrumb */}
         <nav className="mt-6 hidden items-center gap-2 text-[11px] text-gray-500 lg:flex">
-          <Link to="/" className="hover:text-orange-700">
-            Home
+          <Link to="/dashboard" className="hover:text-orange-700">
+            Dashboard
           </Link>
           <ChevronRight size={11} />
           <span>Orders</span>
-          <ChevronRight size={11} />
-          <span className="font-semibold text-gray-800">
-            Order History
-          </span>
         </nav>
 
         {/* Title and search */}
@@ -717,7 +718,7 @@ const OrdersPage = () => {
         </section>
 
         {/* Mobile search */}
-        <div className="mt-4 lg:hidden">
+        <div className="lg:hidden mt-[-10px]">
           <div className="relative">
             <Search
               size={16}
@@ -744,16 +745,16 @@ const OrdersPage = () => {
                 key={item.id}
                 onClick={() => setTab(item.id)}
                 className={`flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${isSelected
-                    ? 'border-orange-600 bg-orange-600 text-white'
-                    : 'border-orange-200 bg-white text-gray-700 hover:bg-orange-50'
+                  ? 'border-orange-600 bg-orange-600 text-white'
+                  : 'border-orange-200 bg-white text-gray-700 hover:bg-orange-50'
                   }`}
               >
                 {item.label}
 
                 <span
                   className={`flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] ${isSelected
-                      ? 'bg-white/25'
-                      : 'bg-gray-100 text-gray-500'
+                    ? 'bg-white/25'
+                    : 'bg-gray-100 text-gray-500'
                     }`}
                 >
                   {counts[item.id] || 0}

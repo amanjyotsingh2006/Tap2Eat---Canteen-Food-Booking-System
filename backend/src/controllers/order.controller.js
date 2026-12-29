@@ -8,6 +8,17 @@ import { Cart } from "../models/cart.model.js";
 import { Food } from "../models/food.model.js";
 import { Order } from "../models/order.model.js";
 
+export const getAllOrdersForAdmin = asyncHandler(async (req, res) => {
+    const orders = await Order.find()
+        .populate("user", "fullName email phone")
+        .populate("items.food", "name image")
+        .sort({ createdAt: -1 });
+
+    return res.status(200).json(
+        new ApiResponse(200, orders, "All orders fetched successfully")
+    );
+});
+
 export const placeOrder = asyncHandler(async (req, res) => {
     const { deliveryAddress } = req.body;
 

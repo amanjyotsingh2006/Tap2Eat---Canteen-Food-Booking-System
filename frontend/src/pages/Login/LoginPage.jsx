@@ -73,7 +73,12 @@ const LoginPage = () => {
       localStorage.setItem("user", JSON.stringify(user))
 
       setSuccessMessage('Login successful! Redirecting...')
-      navigate('/dashboard', { replace: true })
+
+      if (user.role === "admin") {
+        navigate("/admin/dashboard", { replace: true })
+      } else {
+        navigate('/dashboard', { replace: true })
+      }
     } catch (error) {
       console.error('Login failed:', error.response?.data || error)
 
