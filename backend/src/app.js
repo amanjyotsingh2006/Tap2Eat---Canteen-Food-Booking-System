@@ -39,6 +39,13 @@ app.use("/api/v1/notification", NotificationRoutes);
 app.use("/api/v1/payments", paymentRoutes);
 app.use("/api/v1/adminDashboard", adminDashboardRoute);
 
+app.get("/", (req, res) => {
+    return res.status(200).json({
+        success: true,
+        message: "Tap2Eat Backend API is running successfully!"
+    });
+});
+
 // Unknown route
 app.use((req, res, next) => {
     next(new ApiError(404, `Route not found: ${req.method} ${req.originalUrl}`));
