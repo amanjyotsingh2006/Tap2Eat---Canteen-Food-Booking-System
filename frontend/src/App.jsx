@@ -1,9 +1,10 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+
 import LoginPage from "./pages/Login/LoginPage";
 import RegisterPage from "./pages/Register/RegisterPage";
 import LandingPage from "./pages/Landing/LandingPage";
-import PopularFoodCard from "./components/PopularFoodCard";
-import ReviewCard from "./components/ReviewCard";
+
+// Customer Pages
 import HomePage from "./pages/Customer/Dashboard/DashboardPage";
 import ExploreMenuPage from "./pages/Customer/Menu/MenuPage";
 import FavouritesPage from "./pages/Customer/Favourite/MyFavouritePage";
@@ -16,6 +17,8 @@ import OrderConfirmation from "./pages/Customer/Order_Confirmation/OrderConfirma
 import RatingsReviews from "./pages/Customer/Review/FoodReviewPage";
 import ProfileSettings from "./pages/Customer/Profile/ProfilePage";
 import TrackOrder from "./pages/Customer/Order_Tracking/OrderTrackingPage";
+
+// Admin Pages
 import AdminDashboard from "./pages/Admin/Dashboard/DashboardPage";
 import ManageOrders from "./pages/Admin/Order_Management/OrderManagementPage";
 import ManageFoodItems from "./pages/Admin/Food_Management/FoodManagementPage";
@@ -28,16 +31,23 @@ import AdminProfile from "./pages/Admin/Profile/ProfilePage";
 import AddFoodItem from "./pages/Admin/Food_Management/AddFoodPage";
 import EditFoodPage from "./pages/Admin/Food_Management/EditFoodPage";
 import AddCategory from "./pages/Admin/Category_Management/AddCategoryPage";
+
 import AdminLayout from "./components/AdminLayout.jsx";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
+
+        {/* Default Route */}
         <Route path="/" element={<Navigate to="/landing" replace />} />
+
+        {/* Public Routes */}
         <Route path="/landing" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+
+        {/* Customer Routes */}
         <Route path="/dashboard" element={<HomePage />} />
         <Route path="/menu" element={<ExploreMenuPage />} />
         <Route path="/favourites" element={<FavouritesPage />} />
@@ -51,14 +61,17 @@ function App() {
         <Route path="/notification" element={<Notifications />} />
         <Route path="/profile" element={<ProfileSettings />} />
 
+        {/* Admin Routes */}
         <Route path="/admin" element={<AdminLayout />}>
+
+          <Route index element={<Navigate to="dashboard" replace />} />
+
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="orders" element={<ManageOrders />} />
 
           <Route path="foods" element={<ManageFoodItems />} />
           <Route path="add-food" element={<AddFoodItem />} />
           <Route path="foods/edit/:id" element={<EditFoodPage />} />
-
 
           <Route path="categories" element={<ManageCategories />} />
           <Route path="categories/add" element={<AddCategory />} />
@@ -68,7 +81,12 @@ function App() {
           <Route path="reviews" element={<ReviewsManagement />} />
           <Route path="notifications" element={<NotificationsManagement />} />
           <Route path="profile" element={<AdminProfile />} />
+
         </Route>
+
+        {/* Fallback Route */}
+        <Route path="*" element={<Navigate to="/landing" replace />} />
+
       </Routes>
     </BrowserRouter>
   );
