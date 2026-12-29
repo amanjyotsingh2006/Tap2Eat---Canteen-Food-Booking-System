@@ -20,7 +20,7 @@ import GoogleButton from '../../components/GoogleButton.jsx'
 
 // Replace with your own image, e.g. '/images/login-bg.jpg' in /public
 const HERO_IMAGE =
-  'public/Login/Login_hero.jpg'
+  '/Login/Login_hero.jpg'
 
 const BrandMark = ({ className = '' }) => (
   <div

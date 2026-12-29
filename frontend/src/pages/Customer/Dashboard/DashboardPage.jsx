@@ -322,7 +322,7 @@ const Hero = () => (
     {/* Hero image (desktop only) */}
     <div className="relative hidden lg:block">
       <img
-        src="public/DashboardPage/hero.jpg"
+        src="/DashboardPage/hero.jpg"
         alt="Thali and biryani"
         className="h-full w-full object-cover rounded-4xl pr-5"
       />
