@@ -24,7 +24,7 @@ const allowedOrigins = [
 ].filter(Boolean);
 
 app.use(cors({
-    origin: allowedOrigins,
+    origin: "https://tap2eat-ten.vercel.app",
     credentials: true
 }));
 
